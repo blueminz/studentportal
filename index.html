@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Portal</title>
+<meta name="claude:search" content="A student portal with an attendance percentage calculator and a ten-question software engineering quiz. Students enter class counts or pick answers and see results instantly.">
+<style>
+:root{--bg:#f2f7f5;--card:#fff;--ink:#142b27;--line:#c6dad4;--accent:#0b7a65;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1d1a;--card:#182b27;--ink:#e6f4f0;--line:#31504a;--accent:#54cdb2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1d1a;--card:#182b27;--ink:#e6f4f0;--line:#31504a;--accent:#54cdb2;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:1rem}
+nav{display:flex;flex-wrap:wrap;gap:1rem;border-bottom:3px solid var(--accent);padding-bottom:.5rem}
+a{color:var(--accent);font-weight:600}
+section{display:none}
+input,button{font:inherit;padding:.55rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input{display:block;width:100%;max-width:280px;margin-bottom:.8rem}
+button,.btn{background:var(--accent);color:var(--bg);border:0;border-radius:8px;cursor:pointer}
+.btn{display:inline-block;padding:.7rem 1rem;margin:0 .5rem .5rem 0;text-decoration:none}
+fieldset{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 1rem}
+fieldset label{display:block;padding:.2rem 0}
+fieldset input{display:inline;width:auto;margin:0 .5rem 0 0}
+.result{font-size:1.15rem;font-weight:600}
+html:root:root{--bg:#05070d;--card:#101625;--ink:#f5f7ff;--line:#2b4170;--accent:#5aa2ff;color-scheme:dark}
+header{background:#0d1a38;border:1px solid var(--line);border-radius:14px;padding:.8rem;margin-bottom:1rem}
+header h1{background:none;margin:0 0 .2rem;padding:0;font-size:1.6rem}
+header p{margin:0 0 .7rem}
+header nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.5rem;border:0;padding:0}
+header nav a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;background:#1b2b52;color:#fff;text-decoration:none}
+header nav a[aria-current]{background:#2563eb}
+button,.btn{min-height:48px;font-weight:600;background:#2563eb;color:#fff}
+input,select{min-height:48px}
+input:not([type=radio]),select{width:100%;max-width:420px}
+fieldset label{min-height:44px;display:flex;align-items:center}
+.marks button{background:#1b2b52;min-width:84px;margin-right:.3rem;border:2px solid transparent}
+.marks button[aria-pressed=true]{background:#2563eb;border-color:#fff}
+#saveDay,#af button,#lf button{width:100%;max-width:420px;display:block}
+.hero{background:linear-gradient(135deg,#1746d1,#0b1a4f 60%,#05070d);border-radius:18px;padding:2.5rem 1.2rem;margin:1rem 0;text-align:center;color:#fff}
+.hero h2{color:#fff;font-size:clamp(2rem,8vw,3.2rem);line-height:1.15;margin:0 0 .6rem}
+.tiles{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.tiles a{display:block;text-decoration:none;color:#fff;border-radius:14px;padding:1.2rem;font-size:1.25rem}
+.tiles span{display:block;font-size:.95rem;font-weight:400}
+.tiles a:hover,.tiles a:focus-visible{outline:3px solid #8fc0ff}
+h1{background:linear-gradient(110deg,#1746d1,#7a4524);color:#fff;padding:1rem;border-radius:10px}
+h2{color:#8fc0ff}
+select{font:inherit;padding:.4rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem;margin-bottom:.5rem}
+meter{width:100%;height:1rem}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>🎓 Student Portal</h1>
+<p id="today"></p>
+<nav><a href="#home">🏠 Home</a><a href="#teacher">Teacher</a><a href="#student">Student</a><a href="#dashboard">Dashboard</a><a href="#attendance">Calculator</a><a href="#quiz">Quiz</a><a href="#about">About</a></nav>
+</header>
+
+<section id="home">
+<div class="hero"><h2>Show up. Level up.</h2><p>Track attendance, request leave and practise for your exams.</p><a class="btn" href="#student">See my attendance</a></div>
+<div class="tiles">
+<a href="#teacher" style="background:#1746d1">📝 Teacher<span>Mark attendance and review leave</span></a>
+<a href="#student" style="background:#7a4524">🎓 Student<span>Check your percentage</span></a>
+<a href="#dashboard" style="background:#0d6e78">📊 Dashboard<span>See who is below 75%</span></a>
+<a href="#quiz" style="background:#6236b8">🧠 Quiz<span>Answer 10 questions</span></a>
+</div>
+</section>
+
+<section id="attendance">
+<h2>Attendance calculator</h2>
+<form id="af">
+<label for="held">Classes held</label><input id="held" type="number" min="1" step="1" required>
+<label for="got">Classes attended</label><input id="got" type="number" min="0" step="1" required>
+<label for="goal">Required percentage</label><input id="goal" type="number" min="1" max="99" step="1" value="75" required>
+<button>Calculate</button>
+</form>
+<p class="result" id="ar" aria-live="polite"></p>
+</section>
+
+<section id="quiz">
+<h2>Software engineering quiz</h2>
+<form id="qf"><div id="qs"></div><button>Show my score</button> <button type="reset">Try again</button></form>
+<p class="result" id="qr" aria-live="polite"></p>
+</section>
+
+<section id="teacher">
+<h2>Teacher view: mark attendance</h2>
+<p>1. Choose the date. 2. Tap each student’s status. 3. Press Save.</p>
+<label for="day">Date</label><input id="day" type="date">
+<div id="marks"></div>
+<button id="saveDay">Save attendance</button>
+<p id="saved" aria-live="polite"></p>
+<h2>Leave requests</h2><div id="requests"></div>
+</section>
+
+<section id="student">
+<h2>Student view</h2>
+<p><label for="who">Student </label><select id="who"></select></p>
+<p class="result" id="mine"></p>
+<h2>Request leave</h2>
+<form id="lf"><label for="ld">Date</label><input id="ld" type="date" required><label for="why">Reason</label><input id="why" required maxlength="100"><button>Send request</button></form>
+<div id="myLeaves"></div>
+</section>
+
+<section id="dashboard"><h2>Attendance dashboard</h2><div id="chart"></div></section>
+
+<section id="about">
+<h2>About the project</h2>
+<p><b>Purpose:</b> help students check attendance and revise software engineering.</p>
+<p><b>Tools:</b> HTML, CSS and JavaScript.</p>
+<p><b>Test cases:</b> 20 held and 15 attended with 75% required should show 75%. 20 held and 10 attended should ask for 20 more classes. All first-time correct answers should score 10 out of 10.</p>
+<p><b>Limitation:</b> this is a demo with sample students. It has no logins, data stays in this browser, and it is not an official attendance record.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// question, correct answer, two wrong answers
+const Q=[
+['What does SDLC stand for?','Software Development Life Cycle','System Design Logic Code','Software Data Link Control'],
+['Which is usually the first SDLC phase?','Requirements analysis','Testing','Maintenance'],
+['Which model works in short, repeated cycles?','Agile','Waterfall','Big Bang'],
+['What is a bug?','A fault in software','A type of database','A design tool'],
+['What does unit testing check?','Individual parts of the code','The whole system at once','Only the colours'],
+['Which diagram shows users and their actions?','Use case diagram','Pie chart','Network cable diagram'],
+['What is Git used for?','Version control','Photo editing','Virus scanning'],
+['Which is a non-functional requirement?','Pages load within 2 seconds','Users can log in','Users can search books'],
+['What is maintenance?','Updating software after release','Writing the first requirements','Buying computers'],
+['What does UI stand for?','User Interface','Unit Integration','Universal Internet']];
+Q.forEach((q,i)=>{
+const f=document.createElement('fieldset');
+const l=document.createElement('legend');l.textContent=(i+1)+'. '+q[0];f.append(l);
+[1,2,3].sort(()=>Math.random()-.5).forEach(k=>{
+const a=document.createElement('label'),r=document.createElement('input');
+r.type='radio';r.name='q'+i;r.value=k;r.required=true;a.append(r,q[k]);f.append(a)});
+const p=document.createElement('p');p.id='fb'+i;f.append(p);$('qs').append(f)});
+$('qf').onsubmit=e=>{e.preventDefault();let score=0;
+Q.forEach((q,i)=>{const ok=$('qf').elements['q'+i].value==='1';if(ok)score++;$('fb'+i).textContent=ok?'✅ Correct':'❌ Correct answer: '+q[1]});
+$('qr').textContent='Your score: '+score+' out of '+Q.length};
+$('qf').onreset=()=>{Q.forEach((q,i)=>$('fb'+i).textContent='');$('qr').textContent=''};
+$('af').onsubmit=e=>{e.preventDefault();
+const h=+$('held').value,a=+$('got').value,g=+$('goal').value;
+if(a>h){$('ar').textContent='Attended classes cannot be more than classes held.';return}
+let msg='Attendance: '+(Math.floor(a*10000/h)/100)+'%. ';
+if(a*100>=g*h){msg+='You meet the requirement. Classes you can miss: '+Math.floor((a*100-g*h)/g)+'.'}
+else{msg+='Attend the next '+Math.ceil((g*h-a*100)/(100-g))+' classes in a row to reach '+g+'%.'}
+$('ar').textContent=msg};
+const names=['Ali','Sara','Hamza','Ayesha'],base=[18,13,16,19];
+let data={days:{},leaves:[]};
+try{const x=JSON.parse(localStorage.getItem('portal'));if(x&&x.days&&x.leaves)data=x}catch(e){}
+function add(tag,text,parent){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function pct(n){const d=Object.values(data.days);return Math.round((base[n]+d.filter(x=>x[names[n]]!=='Absent').length)*100/(20+d.length))}
+function keep(){try{localStorage.setItem('portal',JSON.stringify(data))}catch(e){}show()}
+function show(){
+['requests','myLeaves','chart'].forEach(id=>$(id).textContent='');
+const me=+$('who').value;
+$('mine').textContent='Attendance: '+pct(me)+'%'+(pct(me)<75?' ⚠️ Below 75%':'');
+data.leaves.forEach(l=>{
+const text=names[l.n]+', '+l.date+': '+l.why+' ('+l.status+')';
+if(l.n===me)add('p',text,$('myLeaves'));
+const row=add('div','',$('requests'));row.className='row';add('span',text,row);
+if(l.status==='Pending')['Approved','Rejected'].forEach(s=>{add('button',s==='Approved'?'Approve':'Reject',row).onclick=()=>{l.status=s;keep()}})});
+if(!data.leaves.length)add('p','No leave requests yet.',$('requests'));
+names.forEach((name,i)=>{const row=add('div','',$('chart'));row.className='row';add('span',name+': '+pct(i)+'%'+(pct(i)<75?' ⚠️ Low':''),row);const m=add('meter','',row);m.max=100;m.low=75;m.high=85;m.optimum=100;m.value=pct(i)})}
+function marks(){$('marks').textContent='';$('saved').textContent='';
+names.forEach(name=>{const row=add('div','',$('marks'));row.className='row marks';add('strong',name,row);const group=add('div','',row),now=(data.days[$('day').value]||{})[name]||'Present';
+['Present','Absent','Late'].forEach(v=>{const b=add('button',v,group);b.type='button';b.dataset.name=name;b.setAttribute('aria-pressed',v===now);b.onclick=()=>{group.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('saved').textContent='Not saved yet.'}})})}
+names.forEach((n,i)=>add('option',n,$('who')).value=i);
+$('day').value=new Date().toLocaleDateString('en-CA');
+$('day').onchange=marks;
+$('who').onchange=show;
+$('saveDay').onclick=()=>{if(!$('day').value){$('saved').textContent='Choose a date first.';return}
+const r={};$('marks').querySelectorAll('button[aria-pressed=true]').forEach(b=>r[b.dataset.name]=b.textContent);data.days[$('day').value]=r;keep();$('saved').textContent='✅ Attendance saved.'};
+$('lf').onsubmit=e=>{e.preventDefault();data.leaves.push({n:+$('who').value,date:$('ld').value,why:$('why').value,status:'Pending'});e.target.reset();keep()};
+marks();show();
+function route(){const h=location.hash.slice(1),page=['home','teacher','student','dashboard','attendance','quiz','about'].includes(h)?h:'home';
+document.querySelectorAll('section').forEach(s=>s.style.display=s.id===page?'block':'none');
+document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+$('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
