@@ -146,7 +146,7 @@ let msg='Attendance: '+(Math.floor(a*10000/h)/100)+'%. ';
 if(a*100>=g*h){msg+='You meet the requirement. Classes you can miss: '+Math.floor((a*100-g*h)/g)+'.'}
 else{msg+='Attend the next '+Math.ceil((g*h-a*100)/(100-g))+' classes in a row to reach '+g+'%.'}
 $('ar').textContent=msg};
-const names=['Ali','Sara','Hamza','Ayesha'],base=[18,13,16,19];
+const names=['Maham','Humna','Munaza','Haseeb'],base=[18,13,16,19];
 let data={days:{},leaves:[]};
 try{const x=JSON.parse(localStorage.getItem('portal'));if(x&&x.days&&x.leaves)data=x}catch(e){}
 function add(tag,text,parent){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
